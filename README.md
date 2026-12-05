@@ -14,7 +14,9 @@
 
 ### [Training results and model comparison](#evaluation-and-model-lifecycle) · [MLflow runs](evidence/mlflow-runs.json) · [Deployed model manifest](evidence/models/changed/manifest.json)
 
-### [Rubric evidence index](evidence/README.md) · [Start, test, and train](#start-test-and-train) · [Submission manifest](submission.json) · [Individual exercise](challenge.md)
+### [Individual exercise and verified model results](challenge.md) · [Rubric evidence index](evidence/README.md) · [Start, test, and train](#start-test-and-train) · [Submission manifest](submission.json)
+
+The individual exercise explains the choice of logistic regression, its results on 248 held-out sessions, and the tests that showed a drift-triggered model promotion and rejection.
 
 The service estimates the probability that NVIDIA's next completed trading session closes higher. It uses the supplied historical data for development and the instructor's market API during scheduled replay. This is a simulated research service.
 

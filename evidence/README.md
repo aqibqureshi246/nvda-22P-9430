@@ -4,7 +4,7 @@ Roll number **22P-9430**. This index links reviewable development evidence and f
 
 | Rubric item | Where to verify |
 | --- | --- |
-| Planning and engineering process | [Initial plan and evolution](../PLAN.md), [engineering decisions](../DECISIONS.md), and [commit history](https://github.com/aqibqureshi246/nvda-22P-9430/commits/main/). The [individualized exercise](../challenge.md) awaits its prompt. |
+| Planning and engineering process | [Initial plan and evolution](../PLAN.md), [engineering decisions](../DECISIONS.md), and [commit history](https://github.com/aqibqureshi246/nvda-22P-9430/commits/main/). The [individual exercise write-up](../challenge.md) explains model selection, measured performance, and the drift tests. |
 | Data pipeline and DVC | [Both downloadable NVDA snapshots](data/README.md), [lineage and file hashes](data-lineage.json), and the [packaged DVC cache](../data/dvc-cache.zip). The workflow restores the two snapshots before testing. |
 | ML design and evaluation | [Causal features and chronological validation](../DECISIONS.md#dataset-and-causal-design), [both MLflow evaluations and baselines](mlflow-runs.json), and [serving model provenance](models/changed/manifest.json). Live forecast coverage and probability skill require the instructor's replay. |
 | Training and model lifecycle | [Train from the running API container](../README.md#start-test-and-train), [gate and fallback rationale](../DECISIONS.md#service-and-adaptation), and [candidate promotion and rejection trace](mock/promotion/agent_events.jsonl). |
