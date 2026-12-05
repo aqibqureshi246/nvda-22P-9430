@@ -20,7 +20,7 @@ The individual exercise explains the choice of logistic regression, its results 
 
 The service estimates the probability that NVIDIA's next completed trading session closes higher. It uses the supplied historical data for development and the instructor's market API during scheduled replay. This is a simulated research service.
 
-The Azure setup form asks only for the instructor's HTTPS Market API URL. Azure reads the NVDA session from the instructor's server and starts replay on the existing VM. The VM stays in offline mode until replay is started. See the [deployment guide](DEPLOYMENT.md) for the cloud setup and the [data lineage record](evidence/data-lineage.json) for both dataset snapshots.
+For live replay, open the private Azure setup link shared separately by the lab operator. Enter the instructor's HTTPS Market API URL and select **Start replay**. The private link lets the instructor start directly; the public **Azure replay setup** link above uses an approved URL. Azure reads the NVDA session from the instructor's server and starts replay on the existing VM. The VM stays offline until replay starts. See the [deployment guide](DEPLOYMENT.md) for the cloud setup and the [data lineage record](evidence/data-lineage.json) for both dataset snapshots.
 
 ## Start from the Flask setup page
 
