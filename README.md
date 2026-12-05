@@ -1,16 +1,24 @@
 # NVDA Market Intelligence
 
-Individual MLOps open-lab submission for **22P-9430**. The service estimates the probability that NVIDIA's next completed trading session closes higher. It uses the supplied historical data for development and the instructor's authenticated market API during replay. This is a simulated research service.
-
 ## Instructor review
 
-Direct downloads are provided for the [initial NVDA CSV](evidence/data/nvda-initial.csv) and [expanded NVDA CSV](evidence/data/nvda.csv). The [DVC cache](data/dvc-cache.zip) and [lineage record](evidence/data-lineage.json) document the same snapshots. The [MLflow run export](evidence/mlflow-runs.json), [model and manifest](evidence/models/changed/), [mock replay results](evidence/mock/), and [redacted live Slack delivery record](evidence/slack-delivery.json) are also accessible here.
+**NVDA MLOps open lab · Roll number 22P-9430**
 
-The [rubric evidence index](evidence/README.md) maps each requirement to its results, reproduction steps, and any remaining instructor input.
+### [Azure live readiness](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/ready) · [Azure replay setup](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/setup) · [Seven-day uptime record](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/deployment.json)
 
-Use the cloud deployment's [public readiness URL](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/ready) and [uptime record](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/deployment.json) to review its status. The [deployment record](DEPLOYMENT.md) describes the setup and access boundaries.
+### [Latest submission SHA](https://github.com/aqibqureshi246/nvda-22P-9430/commits/main/) · [Azure deployed SHA](https://github.com/aqibqureshi246/nvda-22P-9430/commit/db7e0d3671925c39ce58b43c3a343fac5a6ab2aa) · [Passing GitHub build and tests](https://github.com/aqibqureshi246/nvda-22P-9430/actions/runs/47499753298)
 
-Open the [Azure replay setup form](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/setup). For scheduled replay, enter the approved HTTPS Market API base URL, session ID, and replay token. The form confirms the NVDA session with the instructor API and starts replay on the existing Azure VM. Docker is only needed on the VM for this flow.
+### [Slack delivery proof](evidence/slack-delivery.json) · [Drift and retraining proof](evidence/mock/promotion/agent_events.jsonl) · [Kubernetes scaling proof](evidence/kubernetes-scaling.txt)
+
+### [Download initial NVDA CSV](https://raw.githubusercontent.com/aqibqureshi246/nvda-22P-9430/main/evidence/data/nvda-initial.csv) · [Download expanded NVDA CSV](https://raw.githubusercontent.com/aqibqureshi246/nvda-22P-9430/main/evidence/data/nvda.csv) · [DVC cache](data/dvc-cache.zip)
+
+### [Training results and model comparison](#evaluation-and-model-lifecycle) · [MLflow runs](evidence/mlflow-runs.json) · [Deployed model manifest](evidence/models/changed/manifest.json)
+
+### [Rubric evidence index](evidence/README.md) · [Start, test, and train](#start-test-and-train) · [Submission manifest](submission.json) · [Individual exercise](challenge.md)
+
+The service estimates the probability that NVIDIA's next completed trading session closes higher. It uses the supplied historical data for development and the instructor's market API during scheduled replay. This is a simulated research service.
+
+The Azure setup form opens directly. For scheduled replay, enter the approved HTTPS Market API base URL, session ID, and replay token. The form confirms the NVDA session and starts replay on the existing Azure VM. The [deployment guide](DEPLOYMENT.md) explains the cloud setup. The [data lineage record](evidence/data-lineage.json) identifies both dataset snapshots and their checksums.
 
 ## Start from the Flask setup page
 
@@ -25,7 +33,7 @@ Open [the setup page](http://127.0.0.1:5055) on the machine running Flask. Choos
 
 The form is local to the machine running it. It passes replay settings to Docker without writing them into the clone. Docker retains the active settings in the running containers. Check local [readiness](http://127.0.0.1:8000/ready) and [agent status](http://127.0.0.1:8000/agent/status) after startup. Docker readiness confirms the service started. Watch agent status and receipts to verify live replay.
 
-The Azure deployment is available through the public links in **Instructor review**. The credential form runs on the reviewer's machine against their own clone.
+This local Flask launcher runs on the reviewer's machine against their own clone. Use **Azure replay setup** under **Instructor review** to configure the existing cloud deployment.
 
 ## Start, test, and train
 
