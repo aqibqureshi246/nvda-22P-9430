@@ -8,6 +8,21 @@ Direct downloads are provided for the [initial NVDA CSV](evidence/data/nvda-init
 
 Use the cloud deployment's [public readiness URL](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/ready) and [uptime record](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/deployment.json) to review its status. The [deployment record](DEPLOYMENT.md) describes the setup and access boundaries.
 
+## Start from the Flask setup page
+
+Clone this repo, open a terminal in the cloned folder, and start Docker. With Python 3.11 or newer, run these commands:
+
+```sh
+python -m pip install "Flask>=3.1,<4"
+python scripts/setup_web.py
+```
+
+Open [the setup page](http://127.0.0.1:5055) on the machine running Flask. Choose **Start offline** to use the bundled data. Once the instructor opens replay, enter the **Market API base URL** (HTTPS, without `/v1`), **Session ID**, and **Replay token**, then choose **Start replay**. The form starts the existing Docker Compose stack for roll number `22P-9430` unless the operator overrides it in the local environment.
+
+The form is local to the machine running it. It passes replay settings to Docker without writing them into the clone. Docker retains the active settings in the running containers. Check local [readiness](http://127.0.0.1:8000/ready) and [agent status](http://127.0.0.1:8000/agent/status) after startup. Docker readiness confirms the service started. Watch agent status and receipts to verify live replay.
+
+The Azure deployment is available through the public links in **Instructor review**. The credential form runs on the reviewer's machine against their own clone.
+
 ## Start, test, and train
 
 Clone this repository and start Docker Desktop or Docker Engine with Compose.
