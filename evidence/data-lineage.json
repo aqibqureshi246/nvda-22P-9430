@@ -1,0 +1,21 @@
+{
+  "source_file": "all_stocks_5yr.csv",
+  "source_sha256": "6aea253cd19de60b568143991aaf1fa482456565c389205658d236e595e716cf",
+  "filter": "Name == NVDA if Name is present; retain supplied price and volume values",
+  "initial": {
+    "file": "data/nvda-initial.csv",
+    "rows": 944,
+    "start": "2013-02-08",
+    "end": "2016-11-04",
+    "file_sha256": "9a78f08dd436e2edb581805572f5a54454bc882e523e599bc28616811f1af441",
+    "canonical_sha256": "061cf0b195c2e683d5730d2be8b8b77a89d3f2f92121d3267fc62ae20acc9bd0"
+  },
+  "changed": {
+    "file": "data/nvda.csv",
+    "rows": 1259,
+    "start": "2013-02-08",
+    "end": "2018-02-07",
+    "file_sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48",
+    "canonical_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8"
+  }
+}
