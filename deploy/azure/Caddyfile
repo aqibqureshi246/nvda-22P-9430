@@ -4,6 +4,8 @@
         Referrer-Policy no-referrer
     }
 
+    import /srv/routes/*.caddy
+
     @health path /health /ready
     handle @health {
         reverse_proxy api:8000

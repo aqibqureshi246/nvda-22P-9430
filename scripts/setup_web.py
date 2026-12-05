@@ -37,14 +37,17 @@ PAGE = """<!doctype html>
 </head>
 <body><main>
 <h1>NVDA Lab Setup</h1>
-<p>Start the NVDA service on this machine. The first start can take several minutes.</p>
+<p>{{ 'Configure the NVDA service running on this Azure VM.' if cloud else
+  'Start the NVDA service on this machine. The first start can take several minutes.' }}</p>
 {% if message %}<p role="{{ 'alert' if error else 'status' }}"
   class="message {{ 'error' if error else '' }}">{{ message }}</p>{% endif %}
 <form method="post" autocomplete="off">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <p>Start offline to use the historical data included in the repository.</p>
-  <button name="mode" value="offline" formnovalidate>Start offline</button>
-  <hr>
+  {% if not cloud %}
+    <p>Start offline to use the historical data included in the repository.</p>
+    <button name="mode" value="offline" formnovalidate>Start offline</button>
+    <hr>
+  {% endif %}
   <p>Start replay only when your instructor opens the session.</p>
   <label for="market">Market API base URL</label>
   <input id="market" name="market" type="url" placeholder="https://market.example.com"
@@ -113,13 +116,15 @@ def start_compose(repo, settings):
     )
 
 
-def create_app(repo):
+def create_app(repo, *, cloud_host=None, cloud_start=None):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=secrets.token_bytes(32),
-        TRUSTED_HOSTS=["127.0.0.1", "localhost"],
+        TRUSTED_HOSTS=[cloud_host] if cloud_host else ["127.0.0.1", "localhost"],
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Strict",
+        SESSION_COOKIE_SECURE=bool(cloud_host),
+        SESSION_COOKIE_PATH="/setup" if cloud_host else "/",
         MAX_CONTENT_LENGTH=16384,
     )
     start_lock = Lock()
@@ -134,7 +139,9 @@ def create_app(repo):
 
     def page(message="", status=200):
         csrf = session.setdefault("csrf", secrets.token_urlsafe(32))
-        return render_template_string(PAGE, csrf=csrf, message=message, error=status >= 400), status
+        return render_template_string(
+            PAGE, csrf=csrf, message=message, error=status >= 400, cloud=bool(cloud_host)
+        ), status
 
     @app.route("/", methods=["GET", "POST"])
     def setup():
@@ -145,12 +152,17 @@ def create_app(repo):
             abort(403)
         try:
             settings = compose_environment(request.form)
+            if cloud_host and settings["DATA_MODE"] != "replay":
+                raise ValueError("This form starts an instructor replay session.")
         except ValueError as exc:
             return page(str(exc), 400)
         if not start_lock.acquire(blocking=False):
             return page("Docker is already starting the service. Wait for that request to finish.", 409)
         try:
-            start_compose(repo, settings)
+            if cloud_host:
+                cloud_start(settings)
+            else:
+                start_compose(repo, settings)
         except FileNotFoundError:
             return page("Docker was not found. Install and start Docker, then try again.", 503)
         except ValueError as exc:
@@ -161,6 +173,8 @@ def create_app(repo):
             start_lock.release()
         if settings["DATA_MODE"] == "offline":
             return page("Docker reports that the offline service is ready.")
+        if cloud_host:
+            return page("Azure is running in replay mode. The instructor API confirmed the session.")
         return page("Docker reports that the service is ready. Check the agent status for the instructor session and receipt activity.")
 
     return app
