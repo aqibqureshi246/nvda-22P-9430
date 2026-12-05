@@ -1,0 +1,24 @@
+{$PUBLIC_HOST} {
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+    }
+
+    @health path /health /ready
+    handle @health {
+        reverse_proxy api:8000
+    }
+
+    handle /deployment.json {
+        root * /srv
+        file_server
+    }
+
+    handle / {
+        redir /ready 302
+    }
+
+    handle {
+        respond "This endpoint is for deployment readiness verification." 404
+    }
+}

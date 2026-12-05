@@ -1,0 +1,10 @@
+[Unit]
+Description=Check NVDA deployment readiness every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+Unit=nvda-uptime.service
+
+[Install]
+WantedBy=timers.target

@@ -2,6 +2,12 @@
 
 Individual MLOps open-lab submission for **22P-9430**. The service estimates the probability that NVIDIA's next completed trading session closes higher. It uses the supplied historical data for development and the instructor's authenticated market API during replay. This is a simulated research service.
 
+## Instructor review
+
+Direct downloads are provided for the [initial NVDA CSV](evidence/data/nvda-initial.csv) and [expanded NVDA CSV](evidence/data/nvda.csv). The [DVC cache](data/dvc-cache.zip) and [lineage record](evidence/data-lineage.json) document the same snapshots. The [MLflow run export](evidence/mlflow-runs.json), [model and manifest](evidence/models/changed/), [mock replay results](evidence/mock/), and [redacted live Slack delivery record](evidence/slack-delivery.json) are also accessible here.
+
+Use the cloud deployment's [public readiness URL](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/ready) and [uptime record](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/deployment.json) to review its status. The [deployment record](DEPLOYMENT.md) describes the setup and access boundaries.
+
 ## Start, test, and train
 
 Clone this repository and start Docker Desktop or Docker Engine with Compose.
@@ -28,7 +34,7 @@ Offline is the default and needs no external credentials. If using PowerShell, c
 
 The container includes the verified normalized snapshots and the bootstrapped artifact. The training command reproduces a run in a separate directory. In replay it uses only the last validated visible snapshot. The agent owns promotion of the serving pointer.
 
-Grafana uses the local `admin` account. Set `GRAFANA_ADMIN_PASSWORD` before first launch on a shared machine. Alertmanager uses the private `SLACK_WEBHOOK_URL` when present. The CI smoke test records delivery to an isolated Slack-compatible fixture. An actual Slack message requires the approved destination and webhook.
+Grafana uses the local `admin` account. Set `GRAFANA_ADMIN_PASSWORD` before first launch on a shared machine. Alertmanager uses the private `SLACK_WEBHOOK_URL` when present. CI verifies a local fixture and the [live Slack record](evidence/slack-delivery.json) documents a separate confirmed message to the instructor channel.
 
 ## Replay configuration
 
@@ -96,6 +102,6 @@ Run `git log --oneline --reverse` for the complete sequence or `git show <sha>` 
 
 ## Deployment status and limits
 
-The instructor's written pack asks for Compose and leaves the hosting provider open. The additional one-week cloud deployment is tracked in [DEPLOYMENT.md](DEPLOYMENT.md). Live replay, institutional Slack delivery, and cloud uptime require the scheduled infrastructure or credentials. The local fixture uses the published interface contract, and its evidence does not represent submissions to the instructor. Use the service for research exercises and verify data quality and calibration before relying on it.
+The instructor's written pack asks for Compose and leaves the hosting provider open. The additional one-week cloud deployment is tracked in [DEPLOYMENT.md](DEPLOYMENT.md). The live instructor replay requires scheduled access and private runtime credentials. Local replay evidence records fixture submissions. Use the service for research exercises and verify data quality and calibration before relying on it.
 
 [Instructor specification](https://github.com/hammadmajeed/mlops_fall_26_open_lab)

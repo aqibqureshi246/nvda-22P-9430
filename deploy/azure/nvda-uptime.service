@@ -1,0 +1,8 @@
+[Unit]
+Description=Record NVDA deployment readiness
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/sbin/nvda-record-health.py

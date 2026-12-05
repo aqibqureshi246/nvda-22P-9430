@@ -1,21 +1,21 @@
-# Cloud deployment record
+# Azure deployment
 
-Cloud provisioning is pending. The instructor's written specification requires Docker Compose, and the verbal requirement supplied during the lab is availability for at least seven days. No cloud provider or VM access has been supplied. Do not record uptime before the service is reachable.
+The deployment uses Azure for Students in **Korea Central**. Azure CLI confirmed the location is allowed, `Standard_B2ls_v2` was eligible, and the subscription spending limit was on. The VM uses Ubuntu 24.04 LTS x64, 2 vCPUs, 4 GiB RAM, a 32 GiB Standard SSD, and one public IPv4 address. The estimated seven-day base is USD 10.13 in student credit, with a USD 14 allowance that also covers disk operations and rounding under the included egress allowance.
 
-An institution-provided Linux VM is the first option. A CPU VM with approximately 2 vCPUs and 4 GB RAM gives the Compose stack room for monitoring and retraining. An eligible, active Azure for Students subscription with its spending limit intact is a fallback if the VM, disk, and address are covered for the full period. Check coverage in the account before provisioning. Do not enable paid overages.
+- [Public readiness](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/ready)
+- [Public deployment and uptime record](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/deployment.json)
 
-On the approved Linux VM, install Docker Engine with Compose, clone the public submission repo, and check out the submitted SHA. Copy the sample config with safe runtime credentials. Start in offline mode and keep Compose restart policies and persistent volumes enabled.
+The availability window begins at the first successful external HTTPS check. The uptime record identifies the deployed Git revision, image digest, start time, earliest end of the seven-day window, and latest VM-local HTTPS probe. A systemd timer records probes every 15 minutes. Verify the elapsed week from actual observations after the window ends.
+
+## Recreate the deployment
+
+On the approved VM, check out the desired commit and run `sudo bash deploy/azure/bootstrap.sh`. Copy `.env.example` to `.env`, set `PUBLIC_HOST` to the Azure DNS hostname and `NVDA_IMAGE` to the verified GHCR image for that revision, and set a private Grafana password. Start with `DATA_MODE=offline`. When instructor replay starts, add its credentials to the VM's private runtime file and restart the service in replay mode.
 
 ```sh
-git clone https://github.com/aqibqureshi246/nvda-22P-9430.git
-cd nvda-22P-9430
-git checkout <submitted-sha>
-cp .env.example .env
-docker compose up --build -d
-docker compose ps
-curl --fail http://localhost:8000/ready
+sudo docker compose -f compose.yaml -f deploy/azure/compose.edge.yaml config --quiet
+sudo docker compose -f compose.yaml -f deploy/azure/compose.edge.yaml pull
+sudo docker compose -f compose.yaml -f deploy/azure/compose.edge.yaml up --no-build -d
+sudo docker compose -f compose.yaml -f deploy/azure/compose.edge.yaml ps
 ```
 
-Expose only the permitted API endpoint over HTTPS if instructor access requires it. Keep Grafana, Prometheus, Alertmanager, replay archives, and Docker itself behind loopback or an authenticated operator connection. Confirm the workload survives a service restart and record the VM region, commit, container digest, read-only readiness URL, UTC deployment start, planned seven-day end and periodic health evidence here when available. Enable replay later with runtime configuration and the central credentials.
-
-[Azure for Students offer](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p/)
+Caddy terminates HTTPS and exposes public readiness and the redacted uptime record. Operator services and diagnostics use loopback or SSH. The network security group limits SSH ingress to the operator IP. The stack persists state and starts after a VM reboot. The runtime `.env`, SSH keys, complete replay responses, and receipts stay private. The repository provides the development datasets and verification evidence. [Azure for Students offer](https://azure.microsoft.com/en-us/pricing/offers/ms-azr-0170p/)

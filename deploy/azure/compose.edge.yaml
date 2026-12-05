@@ -1,0 +1,20 @@
+services:
+  api:
+    image: ${NVDA_IMAGE:?Set a verified commit-tagged image for deployment}
+  edge:
+    image: caddy:2.10.2-alpine
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set the Azure public DNS hostname}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/azure/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./runtime/cloud-public:/srv:ro
+      - edge_data:/data
+      - edge_config:/config
+    restart: unless-stopped
+
+volumes:
+  edge_data:
+  edge_config:

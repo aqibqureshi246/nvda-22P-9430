@@ -1,0 +1,14 @@
+{
+  "kind": "live Slack routing verification",
+  "roll_no": "22P-9430",
+  "verification_id": "NVDA-SLACK-20261205-060154",
+  "checked_at_utc": "2026-12-05T06:01:54Z",
+  "alertmanager_version": "0.29.0",
+  "receiver": "slack",
+  "destination": "#nvda-22p-9430-alerts",
+  "attempts": 1,
+  "failed_notifications": 0,
+  "successful_notifications": 1,
+  "message_observed_in_channel": true,
+  "instructor_channel_membership_verified": true
+}
