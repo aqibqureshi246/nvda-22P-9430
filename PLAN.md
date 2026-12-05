@@ -12,3 +12,10 @@
 - The exact roll number determines the repository name and submission identity.
 - The individualized exercise, Slack destination, cloud access, and replay credentials depend on information supplied during or after the lab.
 - The supplied file and official contract govern the history. Never backfill from a public stock API.
+
+## Evolution during implementation
+
+- The first inspection found an all-ticker CSV. The normalized NVDA slice and chronological training prefix became separate DVC snapshots. A fresh clone restored both and matched their SHA-256 values.
+- The first replay tests exposed an unintended same-cycle retry and an evidence-delivery budget too short for a local fixture. The next revision made one delivery pass per event cycle and tested recovery after restart and closure.
+- The expanded snapshot selected the logistic model on chronological validation. Its held-out score narrowly beat the causal baseline, so the result is reported with its observed limitations.
+- The instructor repository did not specify a host. The one-week cloud task was deferred at the student's request and tracked in DEPLOYMENT.md.

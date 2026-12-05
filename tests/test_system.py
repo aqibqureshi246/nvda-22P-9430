@@ -89,6 +89,7 @@ class ReplayFixture:
         self.event = 'evt-a'
         self.dropped = False
         self.drop_first = False
+        self.throttle_first = False
         self.mismatch = False
         self.requests = []
         self.accepted = {}
@@ -112,6 +113,10 @@ class ReplayFixture:
         payload = json.loads(request.content)
         assert request.headers['Content-Type'] == 'application/json'
         expected = self.accepted if request.url.path == '/v1/predictions' else self.operational
+        if expected is self.accepted and self.throttle_first:
+            self.throttle_first = False
+            self.requests.append(request.content)
+            return httpx.Response(429, headers={'Retry-After': '60'})
         key = payload['event_id'] if expected is self.accepted else payload['evidence_id']
         duplicated = key in expected
         if duplicated:
@@ -220,6 +225,48 @@ def test_measured_candidate_promotion_and_rejection(tmp_path):
         assert {'BLOCKED_INSUFFICIENT_SAFE_LABELS', 'SERVING', 'INCUMBENT_RETAINED'} <= {
             event['outcome'] for event in records
         }
+
+    asyncio.run(scenario())
+
+
+def test_rate_limit_survives_restart(tmp_path):
+    async def scenario():
+        settings = config(tmp_path)
+        fixture = ReplayFixture(read_csv(DEVELOPMENT)[-40:])
+        fixture.throttle_first = True
+        async with httpx.AsyncClient(base_url='http://mock', transport=httpx.MockTransport(fixture),
+                                     headers={'Authorization': 'Bearer fixture-token'}) as client:
+            agent = Agent(settings)
+            agent.client = client
+            await agent.tick()
+            agent = Agent(settings)
+            agent.client = client
+            await agent.tick()
+            assert len(fixture.requests) == 1
+            assert fixture.accepted == {}
+            assert agent.store.decision('evt-a')['next_attempt']
+            assert agent.store.latest_attempt() == json.loads(fixture.requests[0])
+
+    asyncio.run(scenario())
+
+
+def test_finished_settles_only_visible_labels(tmp_path):
+    async def scenario():
+        settings = config(tmp_path)
+        full = read_csv(DEVELOPMENT)[-45:]
+        fixture = ReplayFixture(full[:-1])
+        fixture.next_session = full[-1]['date']
+        async with httpx.AsyncClient(base_url='http://mock', transport=httpx.MockTransport(fixture),
+                                     headers={'Authorization': 'Bearer fixture-token'}) as client:
+            agent = Agent(settings)
+            agent.client = client
+            await agent.tick()
+            assert agent.store.decision('evt-a')['outcome'] is None
+            fixture.phase, fixture.event, fixture.bars = 'FINISHED', None, full
+            await agent.tick()
+            assert agent.store.decision('evt-a')['outcome'] == int(full[-1]['close'] > full[-2]['close'])
+            assert agent.store.performance()['rows'] == 1
+            assert len(fixture.requests) == 1
 
     asyncio.run(scenario())
 

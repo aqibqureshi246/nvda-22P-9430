@@ -1,0 +1,91 @@
+# NVDA Market Intelligence
+
+Individual MLOps open-lab submission for **22P-9430**. The service estimates the probability that NVIDIA's next completed trading session closes higher. It uses the supplied historical data for development and the instructor's authenticated market API during replay. This is a simulated research service.
+
+## Start, test, and train
+
+Clone this repository and start Docker Desktop or Docker Engine with Compose.
+
+```sh
+docker compose up --build -d
+curl --fail http://localhost:8000/health
+curl --fail http://localhost:8000/ready
+curl --fail http://localhost:8000/agent/status
+docker compose ps
+```
+
+Offline is the default and needs no external credentials. If using PowerShell, call `curl.exe` or `Invoke-RestMethod`. `GET /prediction/latest` returns 404 until there has been a replay submission attempt.
+
+| Task | Command |
+| --- | --- |
+| Install local dev tools | `python -m pip install -r requirements-dev.txt` |
+| Restore and verify both DVC snapshots | `python scripts/restore_data.py` |
+| Run tests | `python -m pytest -q` |
+| Run isolated training inside Compose | `docker compose exec api python -m scripts.train_live` |
+| Inspect monitoring | Grafana `http://localhost:3000`, Prometheus `http://localhost:9090`, Alertmanager `http://localhost:9093` |
+| Stop and preserve volumes | `docker compose down` |
+
+The container includes the verified normalized snapshots and the bootstrapped artifact. The training command reproduces a run in a separate directory. In replay it uses only the last validated visible snapshot. The agent owns promotion of the serving pointer.
+
+Grafana uses the local `admin` account. Set `GRAFANA_ADMIN_PASSWORD` before first launch on a shared machine. Alertmanager uses the private `SLACK_WEBHOOK_URL` when present. The CI smoke test records delivery to an isolated Slack-compatible fixture. An actual Slack message requires the approved destination and webhook.
+
+## Replay configuration
+
+Copy `.env.example` to `.env`, put in the instructor's assigned `MARKET_API_URL`, `MARKET_API_TOKEN`, and `SESSION_ID`, and set `DATA_MODE=replay`. The URL is the base without `/v1`. Keep the exact roll number `22P-9430`. Then run the same Compose command. The listener starts automatically, observes the server polling interval and uses the server's next trading date and deadline.
+
+| Variable | Purpose |
+| --- | --- |
+| `ROLL_NO`, `SESSION_ID` | Instructor identity and replay namespace |
+| `DATA_MODE`, `DATASET_PATH` | Offline or replay mode, and the container's development CSV |
+| `MARKET_API_URL`, `MARKET_API_TOKEN` | Authenticated replay connection |
+| `POLL_SECONDS`, `BARS_LIMIT` | Fallback interval and requested snapshot size |
+| `EVIDENCE_PATH`, `STATE_PATH` | Durable directories. Keep both on writable volumes inside Compose |
+| `SLACK_WEBHOOK_URL` | Private webhook for the instructor-approved or personal test destination |
+| `APP_BIND`, `APP_PORT`, `GRAFANA_ADMIN_PASSWORD` | Local bindings, API port and Grafana operator credential |
+
+`WAITING` makes no forecast, `OPEN` handles a current event, `CLOSED` can recover a receipt for an already transmitted envelope, and `FINISHED` settles available labels and drains the evidence queue. The API emits `AUTH_ERROR`, `WAITING_RETRY`, or `COMPLETE` when those states apply. The initial offline state is `OFFLINE`.
+
+## Architecture and audit trail
+
+```text
+Instructor session and bars -> replay agent -> quarantine, drift check, forecast
+                                  |                   |
+                                  |                   +-> model and data SHA-256
+                                  +-> SQLite outbox -> instructor predictions and agent-events
+                                  +-> candidate training -> MLflow -> gate -> serving pointer
+                                  +-> durable snapshot and JSON Lines evidence
+
+FastAPI /metrics <- Prometheus -> Grafana
+                      |
+                      +-> Alertmanager -> runtime-configured Slack
+```
+
+The API provides `/health`, `/ready`, `/prediction/latest`, `/metrics`, and `/agent/status`. `/state` stores durable decision payloads, retries, model candidates, verified visible data and the active model pointer. `/evidence` stores `predictions.jsonl`, `agent_events.jsonl`, `agent_receipts.jsonl`, and content-addressed raw snapshots. Instructors can inspect container logs and export evidence with `docker compose cp api:/evidence ./runtime/exported-evidence`. Copy promoted model artifacts from `api:/state/experiments` when needed. Secrets belong in `.env` only.
+
+The repo records two DVC snapshots from the supplied file, with 944 and 1,259 valid NVDA sessions. The SHA-256 of the original all-ticker file, both normalized files and both canonical snapshots is recorded in [evidence/data-lineage.json](evidence/data-lineage.json). The packaged DVC cache supports restoration from a fresh clone. Initial and changed data generated independent MLflow runs with artifacts and tags. See [the MLflow export](evidence/mlflow-runs.json) and [the deployed model manifest](evidence/models/changed/manifest.json).
+
+## Evaluation and model lifecycle
+
+Candidate choice used a chronological validation split with a gap at split boundaries. The selected logistic model for the expanded snapshot was then evaluated on 248 held-out rows. It recorded 0.5685 accuracy, 0.5101 balanced accuracy, 100% coverage, and 0.245879 Brier loss. The causal rolling UP-rate baseline recorded 0.249895 Brier loss on the same rows. The initial snapshot's model did worse than its baseline on Brier loss. The small historical difference can change in replay.
+
+The agent compares recent market data with the active model's reference window, settles probability quality only as dates become visible, and queues retraining after an actionable transition. A measurable quality gate controls promotion. It retains failed candidates as evidence and retains the prior serving artifact for fallback. [DECISIONS.md](DECISIONS.md) documents the frozen thresholds and trade-offs.
+
+## Repository and commits
+
+| Path | Contents |
+| --- | --- |
+| `PLAN.md`, `DECISIONS.md`, `challenge.md` | Plan, verified design decisions and the individualized task record |
+| `src/`, `tests/`, `scripts/` | Agent/API/training, fixture-based tests, operator commands |
+| `data/`, `.dvc/` | DVC pointers and a restore cache |
+| `evidence/` | Development lineage, MLflow exports, manifests and model artifacts |
+| `monitoring/` | Real Prometheus rules, Grafana provisioning and Alertmanager delivery configuration |
+| `.github/workflows/ci.yml` | Tests, image build and versioned GHCR publication |
+| `prompts.jsonl`, `submission.json` | AI audit and machine-readable submission paths |
+
+The first commit captures the plan and the next tracks source normalization and both DVC versions. The later commits cover measured model runs, runtime decisions and tests, the deployment stack, and verification. Run `git log --oneline --reverse` for the ordered sequence, or `git show <sha>` to review a particular change. The final commit SHA is submitted separately. Image tags use the exact source revision, `ghcr.io/aqibqureshi246/nvda-22p-9430:sha-<full-sha>`.
+
+## Deployment status and limits
+
+The instructor's written pack asks for Compose and leaves the hosting provider open. The additional one-week cloud deployment is tracked in [DEPLOYMENT.md](DEPLOYMENT.md). Live replay, institutional Slack delivery, and cloud uptime require the scheduled infrastructure or credentials. The local fixture uses the published interface contract, and its evidence does not represent submissions to the instructor. Use the service for research exercises and verify data quality and calibration before relying on it.
+
+[Instructor specification](https://github.com/hammadmajeed/mlops_fall_26_open_lab)

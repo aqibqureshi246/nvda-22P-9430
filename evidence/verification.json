@@ -1,0 +1,10 @@
+{
+    "scope":  "Local Windows environment and a separate clean-clone DVC restore",
+    "tests":  15,
+    "failures":  0,
+    "errors":  0,
+    "skipped":  0,
+    "checked_utc":  "2026-12-05T05:40:30.6339733Z",
+    "command":  "python -m pytest -q --basetemp runtime/verified-fixtures-2",
+    "restored_snapshots":  "Both SHA-256 values match evidence/data-lineage.json"
+}

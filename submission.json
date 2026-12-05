@@ -1,0 +1,13 @@
+{
+  "roll_no": "22P-9430",
+  "repo_url": "https://github.com/aqibqureshi246/nvda-22P-9430",
+  "plan_path": "PLAN.md",
+  "compose_path": "compose.yaml",
+  "test_command": "python -m pytest -q",
+  "train_command": "docker compose exec api python -m scripts.train_live",
+  "evidence_path": "evidence",
+  "prompt_log_path": "prompts.jsonl",
+  "model_manifest_path": "evidence/models/changed/manifest.json",
+  "ci_workflow_path": ".github/workflows/ci.yml",
+  "challenge_path": "challenge.md"
+}
