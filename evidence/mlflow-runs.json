@@ -1,0 +1,78 @@
+[
+  {
+    "run_id": "96b82a02f388485692b77000733e6c2c",
+    "run_name": "changed-snapshot",
+    "status": "FINISHED",
+    "start_time_ms": 1796448437275,
+    "end_time_ms": 1796448437763,
+    "params": {
+      "model_family": "logistic",
+      "purpose": "changed-snapshot",
+      "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+      "trained_through": "2016-05-17",
+      "training_rows": "804",
+      "feature_set": "return_1,return_5,volatility_10,intraday_range,volume_ratio"
+    },
+    "metrics": {
+      "validation_candidates_logistic_accuracy": 0.5567567567567567,
+      "validation_candidates_logistic_balanced_accuracy": 0.4917628667628668,
+      "validation_candidates_logistic_brier": 0.24730352443733075,
+      "validation_candidates_logistic_coverage": 1.0,
+      "validation_candidates_logistic_rows": 185.0,
+      "validation_candidates_boosted_accuracy": 0.4972972972972973,
+      "validation_candidates_boosted_balanced_accuracy": 0.4594757094757095,
+      "validation_candidates_boosted_brier": 0.2627052491278747,
+      "validation_candidates_boosted_coverage": 1.0,
+      "validation_candidates_boosted_rows": 185.0,
+      "holdout_accuracy": 0.5685483870967742,
+      "holdout_balanced_accuracy": 0.5101411811493338,
+      "holdout_brier": 0.2458789204854391,
+      "holdout_coverage": 1.0,
+      "holdout_rows": 248.0,
+      "holdout_baseline_accuracy": 0.5403225806451613,
+      "holdout_baseline_balanced_accuracy": 0.4886988798303175,
+      "holdout_baseline_brier": 0.24989471326164878,
+      "holdout_baseline_coverage": 1.0,
+      "holdout_baseline_rows": 248.0
+    },
+    "artifacts": "evidence/models/changed"
+  },
+  {
+    "run_id": "9d3ba626def945cdb21a8c591df44aaa",
+    "run_name": "initial-snapshot",
+    "status": "FINISHED",
+    "start_time_ms": 1796448422932,
+    "end_time_ms": 1796448423301,
+    "params": {
+      "model_family": "boosted",
+      "purpose": "initial-snapshot",
+      "data_sha256": "061cf0b195c2e683d5730d2be8b8b77a89d3f2f92121d3267fc62ae20acc9bd0",
+      "trained_through": "2015-07-24",
+      "training_rows": "599",
+      "feature_set": "return_1,return_5,volatility_10,intraday_range,volume_ratio"
+    },
+    "metrics": {
+      "validation_candidates_logistic_accuracy": 0.4927536231884058,
+      "validation_candidates_logistic_balanced_accuracy": 0.46370967741935487,
+      "validation_candidates_logistic_brier": 0.2526802926031493,
+      "validation_candidates_logistic_coverage": 1.0,
+      "validation_candidates_logistic_rows": 138.0,
+      "validation_candidates_boosted_accuracy": 0.5507246376811594,
+      "validation_candidates_boosted_balanced_accuracy": 0.543081494057725,
+      "validation_candidates_boosted_brier": 0.24661387293371873,
+      "validation_candidates_boosted_coverage": 1.0,
+      "validation_candidates_boosted_rows": 138.0,
+      "holdout_accuracy": 0.5567567567567567,
+      "holdout_balanced_accuracy": 0.5403030303030303,
+      "holdout_brier": 0.24607283718712544,
+      "holdout_coverage": 1.0,
+      "holdout_rows": 185.0,
+      "holdout_baseline_accuracy": 0.6054054054054054,
+      "holdout_baseline_balanced_accuracy": 0.5133333333333333,
+      "holdout_baseline_brier": 0.24420120120120123,
+      "holdout_baseline_coverage": 1.0,
+      "holdout_baseline_rows": 185.0
+    },
+    "artifacts": "evidence/models/initial"
+  }
+]
