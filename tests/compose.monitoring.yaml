@@ -1,0 +1,10 @@
+services:
+  alertmanager:
+    environment:
+      SLACK_WEBHOOK_URL: http://slack-fixture:8080/incoming
+  slack-fixture:
+    image: nvda-market-intelligence:local
+    command: ["python", "/fixture/slack_receiver.py"]
+    ports: ["127.0.0.1:9094:8080"]
+    volumes:
+      - ./tests/slack_receiver.py:/fixture/slack_receiver.py:ro

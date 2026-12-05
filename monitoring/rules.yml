@@ -1,0 +1,15 @@
+groups:
+  - name: nvda-service
+    rules:
+      - alert: NVDADataQualityFailure
+        expr: increase(nvda_data_validation_failures_total[5m]) > 0
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: An invalid market snapshot was quarantined
+      - alert: NVDAActionableDrift
+        expr: nvda_drift_detected == 1
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: The agent detected actionable drift

@@ -1,0 +1,201 @@
+{
+  "uid": "nvda-operations",
+  "title": "NVDA Replay Operations",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Data validation failures",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(nvda_data_validation_failures_total[5m])"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Drift active",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvda_drift_detected"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Accepted decisions",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (increase(nvda_predictions_total[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Submission failures",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(nvda_submission_failures_total[5m])"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Event processing p95 (s)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(nvda_prediction_latency_seconds_bucket[5m])))"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Retraining outcomes",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (increase(nvda_model_retrains_total[15m]))"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Queued evidence",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvda_evidence_pending"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Matured Brier score",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvda_matured_brier and nvda_matured_outcomes > 0"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Model readiness",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nvda-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 14
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "nvda_model_ready"
+        }
+      ]
+    }
+  ]
+}

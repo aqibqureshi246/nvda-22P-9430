@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!requirements.txt
+!src/
+!src/**
+!scripts/
+!scripts/materialize.py
+!scripts/train_live.py
+!data/
+!data/dvc-cache.zip
+!evidence/
+!evidence/data-lineage.json
+!evidence/models/
+!evidence/models/changed/
+!evidence/models/changed/**
+**/__pycache__/

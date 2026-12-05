@@ -1,0 +1,6 @@
+route:
+  receiver: local
+  group_by: [alertname]
+  group_wait: 5s
+receivers:
+  - name: local
