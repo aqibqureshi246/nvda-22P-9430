@@ -4,6 +4,7 @@ from datetime import date, timedelta
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 
 import httpx
@@ -18,7 +19,7 @@ from src.ml import DRIFT_FEATURES, FEATURES, drift, feature_frame, fitted, label
 from src.replay import Agent, SnapshotMismatch
 from src.store import utc_now
 
-DEVELOPMENT = Path('data/nvda.csv')
+DEVELOPMENT = Path(os.getenv('NVDA_TEST_DATASET', 'data/nvda.csv'))
 BOOTSTRAP = Path('evidence/models/changed/manifest.json').resolve()
 
 
@@ -225,6 +226,31 @@ def test_measured_candidate_promotion_and_rejection(tmp_path):
         assert {'BLOCKED_INSUFFICIENT_SAFE_LABELS', 'SERVING', 'INCUMBENT_RETAINED'} <= {
             event['outcome'] for event in records
         }
+
+    asyncio.run(scenario())
+
+
+def test_open_event_triggers_drift_retraining_and_central_evidence(tmp_path):
+    async def scenario():
+        settings = config(tmp_path)
+        fixture = ReplayFixture(bars_fixture(100))
+        agent = Agent(settings)
+        agent.manifest['drift_reference'] = {key: [0.0] * 120 for key in DRIFT_FEATURES}
+        async with httpx.AsyncClient(
+            base_url='http://mock', transport=httpx.MockTransport(fixture),
+            headers={'Authorization': 'Bearer fixture-token'},
+        ) as client:
+            agent.client = client
+            await agent.tick()
+
+        assert json.loads(fixture.accepted['evt-a'])['drift_detected']
+        assert agent.store.get('training_pending')['blocked']
+        events = [json.loads(row) for row in fixture.operational.values()]
+        detected = next(row for row in events if row['action'] == 'DRIFT_CHECK')
+        requested = next(row for row in events if row['action'] == 'RETRAIN_REQUESTED')
+        assert detected['outcome'] == 'DETECTED'
+        assert requested['details']['drift_check_evidence_id'] == detected['evidence_id']
+        assert requested['event_id'] == detected['event_id'] == 'evt-a'
 
     asyncio.run(scenario())
 

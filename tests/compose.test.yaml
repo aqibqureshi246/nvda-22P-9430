@@ -1,0 +1,5 @@
+services:
+  lab-tests:
+    build:
+      context: .
+      target: test

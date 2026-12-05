@@ -6,6 +6,8 @@ Individual MLOps open-lab submission for **22P-9430**. The service estimates the
 
 Direct downloads are provided for the [initial NVDA CSV](evidence/data/nvda-initial.csv) and [expanded NVDA CSV](evidence/data/nvda.csv). The [DVC cache](data/dvc-cache.zip) and [lineage record](evidence/data-lineage.json) document the same snapshots. The [MLflow run export](evidence/mlflow-runs.json), [model and manifest](evidence/models/changed/), [mock replay results](evidence/mock/), and [redacted live Slack delivery record](evidence/slack-delivery.json) are also accessible here.
 
+The [rubric evidence index](evidence/README.md) maps each requirement to its results, reproduction steps, and any remaining instructor input.
+
 Use the cloud deployment's [public readiness URL](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/ready) and [uptime record](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/deployment.json) to review its status. The [deployment record](DEPLOYMENT.md) describes the setup and access boundaries.
 
 Open the [Azure replay setup form](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/setup). For scheduled replay, enter the approved HTTPS Market API base URL, session ID, and replay token. The form confirms the NVDA session with the instructor API and starts replay on the existing Azure VM. Docker is only needed on the VM for this flow.
@@ -43,7 +45,8 @@ Offline is the default and needs no external credentials. If using PowerShell, c
 | --- | --- |
 | Install local dev tools | `python -m pip install -r requirements-dev.txt` |
 | Restore and verify both DVC snapshots | `python scripts/restore_data.py` |
-| Run tests | `python -m pytest -q` |
+| Run tests inside Docker from the repo root | `docker compose -f compose.yaml -f tests/compose.test.yaml run --rm --build --no-deps lab-tests` |
+| Run tests locally after restoring DVC data | `python -m pytest -q tests` |
 | Verify automatic startup against a local HTTP replay | `python -m scripts.verify_local_replay` |
 | Run isolated training inside Compose | `docker compose exec api python -m scripts.train_live` |
 | Inspect monitoring | Grafana `http://localhost:3000`, Prometheus `http://localhost:9090`, Alertmanager `http://localhost:9093` |
@@ -93,6 +96,19 @@ The repo records two DVC snapshots from the supplied file, with 944 and 1,259 va
 Candidate choice used a chronological validation split with a gap at split boundaries. The selected logistic model for the expanded snapshot was then evaluated on 248 held-out rows. It recorded 0.5685 accuracy, 0.5101 balanced accuracy, 100% coverage, and 0.245879 Brier loss. The causal rolling UP-rate baseline recorded 0.249895 Brier loss on the same rows. The initial snapshot's model did worse than its baseline on Brier loss. The small historical difference can change in replay.
 
 The agent compares recent market data with the active model's reference window, settles probability quality only as dates become visible, and queues retraining after an actionable transition. A measurable quality gate controls promotion. It retains failed candidates as evidence and retains the prior serving artifact for fallback. [DECISIONS.md](DECISIONS.md) documents the frozen thresholds and trade-offs.
+
+After replay, run `docker compose exec -T api python - < scripts/replay_report.py` from a Bash shell or use `Get-Content -Raw scripts/replay_report.py | docker compose exec -T api python -` in PowerShell. This read-only report gives accuracy, balanced accuracy when both outcomes occur, coverage, and Brier loss for locally settled outcomes with receipts. The instructor's central export determines official eligibility, missed events, and marks.
+
+## Kubernetes bonus
+
+The [Kubernetes manifest](deploy/kubernetes/offline.yaml) deploys the same NVDA image with startup and readiness probes on `/ready` and a liveness probe on `/health`. The check loads the image into a temporary kind cluster, tests one running replica, scales to three, and verifies that all three are ready and registered with the Service.
+
+```sh
+docker build -t nvda-kubernetes:offline .
+bash scripts/verify_kubernetes.sh
+```
+
+The script needs Docker, kind, kubectl, and jq. [GitHub Actions](https://github.com/aqibqureshi246/nvda-22P-9430/actions/workflows/ci.yml) runs the same check and includes the replica counts and per-pod readiness responses in `kubernetes-scaling.txt`. The scaled pods run offline with independent local state. The Azure replay agent uses one Compose API container to retain a single durable prediction and receipt history.
 
 ## Repository and commits
 

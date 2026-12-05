@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nvda-offline
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nvda-offline
+  template:
+    metadata:
+      labels:
+        app: nvda-offline
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: nvda-kubernetes:offline
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DATA_MODE
+              value: offline
+            - name: DATASET_PATH
+              value: /data/nvda.csv
+            - name: STATE_PATH
+              value: /state
+            - name: EVIDENCE_PATH
+              value: /evidence
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 768Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          startupProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nvda-offline
+spec:
+  selector:
+    app: nvda-offline
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

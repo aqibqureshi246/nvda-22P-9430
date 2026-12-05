@@ -3,7 +3,7 @@
   "repo_url": "https://github.com/aqibqureshi246/nvda-22P-9430",
   "plan_path": "PLAN.md",
   "compose_path": "compose.yaml",
-  "test_command": "python -m pytest -q",
+  "test_command": "docker compose -f compose.yaml -f tests/compose.test.yaml run --rm --build --no-deps lab-tests",
   "train_command": "docker compose exec api python -m scripts.train_live",
   "evidence_path": "evidence",
   "prompt_log_path": "prompts.jsonl",

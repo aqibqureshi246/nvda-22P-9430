@@ -13,4 +13,6 @@
 !evidence/models/
 !evidence/models/changed/
 !evidence/models/changed/**
+!tests/
+!tests/test_system.py
 **/__pycache__/
