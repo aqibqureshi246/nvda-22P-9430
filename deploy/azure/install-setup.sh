@@ -74,7 +74,7 @@ if systemctl is-active --quiet nvda-setup.service; then
 fi
 status=$(curl -sS --max-time 10 --unix-socket runtime/cloud-public/nvda-setup.sock \
     -o /dev/null -w '%{http_code}' -H "Host: $host" http://localhost/setup)
-test "$status" = 403
+test "$status" = 200
 
 install -d -m 0755 runtime/cloud-public/routes
 umask 077
@@ -109,13 +109,14 @@ install -m 0600 "$bundle/Caddyfile" "$staged"
 "${compose[@]}" exec -T edge caddy reload --config /srv/.nvda-edge-candidate --adapter caddyfile >/dev/null 2>&1
 curl -fsS --max-time 12 --resolve "$host:443:127.0.0.1" "https://$host/ready" >/dev/null
 status=$(curl -sS --max-time 12 --resolve "$host:443:127.0.0.1" -o /dev/null -w '%{http_code}' "https://$host/setup")
-if [ "$status" != 403 ]; then
+post_status=$(curl -sS --max-time 12 --resolve "$host:443:127.0.0.1" -o /dev/null -w '%{http_code}' -d '' "https://$host/setup")
+if [ "$status" != 200 ] || [ "$post_status" != 403 ]; then
     rollback
     rm -f "$staged"
-    echo "Expected a protected setup page. Got HTTP $status." >&2
+    echo "Setup form check failed. GET returned HTTP $status and unverified POST returned HTTP $post_status." >&2
     exit 1
 fi
 cat "$bundle/Caddyfile" > "$config"
 rm -f "$staged"
 trap - ERR
-echo 'Azure setup requires the private link. Existing public readiness passed.'
+echo 'Azure setup form is reachable and rejects unverified requests. Existing public readiness passed.'

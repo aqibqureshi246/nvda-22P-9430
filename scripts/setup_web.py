@@ -117,7 +117,7 @@ def start_compose(repo, settings):
     )
 
 
-def create_app(repo, *, cloud_host=None, cloud_start=None, cloud_link_digest=None):
+def create_app(repo, *, cloud_host=None, cloud_start=None, cloud_link_digest=None, cloud_approved=None):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=secrets.token_bytes(32),
@@ -158,8 +158,6 @@ def create_app(repo, *, cloud_host=None, cloud_start=None, cloud_link_digest=Non
 
     @app.route("/setup" if cloud_host else "/", methods=["GET", "POST"])
     def setup():
-        if cloud_host and not session.get("cloud_setup_allowed"):
-            return "Open the private Azure setup link shared by the lab operator.", 403
         if request.method == "GET":
             return page()
         csrf = session.get("csrf")
@@ -171,6 +169,11 @@ def create_app(repo, *, cloud_host=None, cloud_start=None, cloud_link_digest=Non
                 raise ValueError("This form starts an instructor replay session.")
         except ValueError as exc:
             return page(str(exc), 400)
+        if (
+            cloud_host and not session.get("cloud_setup_allowed")
+            and (cloud_approved is None or not cloud_approved(settings))
+        ):
+            return page("Use the approved instructor replay settings or open the private setup link.", 403)
         if not start_lock.acquire(blocking=False):
             return page("Docker is already starting the service. Wait for that request to finish.", 409)
         try:
