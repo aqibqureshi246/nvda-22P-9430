@@ -10,6 +10,8 @@ Both logistic regression and shallow histogram gradient boosting were considered
 
 ## Service and adaptation
 
+The instructor's later verbal guidance, as relayed, calls for a URL-only live replay. The Azure setup discovers the session ID from the server and starts the replay client with authentication mode `none`. The standard bearer-token mode from the written pack remains available. The loopback verification exercises both modes, including predictions and operational evidence delivery.
+
 SQLite persists decisions before their first network request. Receipt recovery reuses the exact immutable serialized payload after transport failure or process restart. Client-side ordinary uncertainty still yields a direction. Invalid data, unusable features and unavailable or time-ineligible models yield explicit abstentions. The central outbox runs after the prediction attempt. Transient POST errors use bounded request time and honor Retry-After; terminal errors are preserved for inspection. The raw snapshot archive is keyed by wire-byte SHA-256. The prediction data hash uses canonical JSON rather than wire bytes.
 
 The feature drift check compares the most recent 30 feature rows against up to 120 fit rows for returns, realized volatility, and volume. A feature flags at two-sided KS statistic at least 0.30 and p-value at most 0.01. At least two flagged features trigger drift. Autocorrelation and overlapping windows make these monitoring heuristics. A performance alert uses at least 24 matured forecasts and a Brier gap greater than 0.04 above the causal baseline. Repeating the same flagged condition does not open a duplicate training task. An ongoing blocked task resumes when enough uncontaminated labels appear.

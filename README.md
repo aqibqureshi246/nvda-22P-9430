@@ -20,7 +20,7 @@ The individual exercise explains the choice of logistic regression, its results 
 
 The service estimates the probability that NVIDIA's next completed trading session closes higher. It uses the supplied historical data for development and the instructor's market API during scheduled replay. This is a simulated research service.
 
-The Azure setup form opens directly. For scheduled replay, enter the approved HTTPS Market API base URL, session ID, and replay token. The form confirms the NVDA session and starts replay on the existing Azure VM. The [deployment guide](DEPLOYMENT.md) explains the cloud setup. The [data lineage record](evidence/data-lineage.json) identifies both dataset snapshots and their checksums.
+The Azure setup form asks only for the instructor's HTTPS Market API URL. Azure reads the NVDA session from the instructor's server and starts replay on the existing VM. The VM stays in offline mode until replay is started. See the [deployment guide](DEPLOYMENT.md) for the cloud setup and the [data lineage record](evidence/data-lineage.json) for both dataset snapshots.
 
 ## Start from the Flask setup page
 
@@ -31,7 +31,7 @@ python -m pip install "Flask>=3.1,<4"
 python scripts/setup_web.py
 ```
 
-Open [the setup page](http://127.0.0.1:5055) on the machine running Flask. Choose **Start offline** to use the bundled data. Once the instructor opens replay, enter the **Market API base URL** (HTTPS, without `/v1`), **Session ID**, and **Replay token**, then choose **Start replay**. The form starts the existing Docker Compose stack for roll number `22P-9430` unless the operator overrides it in the local environment.
+Open [the local setup page](http://127.0.0.1:5055) on the machine running Flask and choose **Start offline** to use the bundled data. The local form also supports the original bearer-token contract for fixtures and compatible sessions. Use **Azure replay setup** at the top of this README for the instructor's URL-only session.
 
 The form is local to the machine running it. It passes replay settings to Docker without writing them into the clone. Docker retains the active settings in the running containers. Check local [readiness](http://127.0.0.1:8000/ready) and [agent status](http://127.0.0.1:8000/agent/status) after startup. Docker readiness confirms the service started. Watch agent status and receipts to verify live replay.
 
@@ -68,13 +68,13 @@ Grafana uses the local `admin` account. Set `GRAFANA_ADMIN_PASSWORD` before firs
 
 ## Replay configuration
 
-Copy `.env.example` to `.env`, put in the instructor's assigned `MARKET_API_URL`, `MARKET_API_TOKEN`, and `SESSION_ID`, and set `DATA_MODE=replay`. The URL is the base without `/v1`. Keep the exact roll number `22P-9430`. Then run the same Compose command. The listener starts automatically, observes the server polling interval and uses the server's next trading date and deadline.
+The Azure form discovers the session ID from `GET /v1/session` and sets `MARKET_API_AUTH=none` for the URL-only replay. For an operator starting Compose directly, set `DATA_MODE=replay`, `ROLL_NO=22P-9430`, the base `MARKET_API_URL` without `/v1`, and the session ID returned by the server. The original bearer mode remains available by setting `MARKET_API_AUTH=bearer` and supplying the assigned token in the private `.env`. The listener starts automatically, follows the server polling interval, and uses the server's next trading date and deadline.
 
 | Variable | Purpose |
 | --- | --- |
 | `ROLL_NO`, `SESSION_ID` | Instructor identity and replay namespace |
 | `DATA_MODE`, `DATASET_PATH` | Offline or replay mode, and the container's development CSV |
-| `MARKET_API_URL`, `MARKET_API_TOKEN` | Authenticated replay connection |
+| `MARKET_API_URL`, `MARKET_API_AUTH`, `MARKET_API_TOKEN` | Replay endpoint, authentication mode, and token for bearer mode |
 | `POLL_SECONDS`, `BARS_LIMIT` | Fallback interval and requested snapshot size |
 | `EVIDENCE_PATH`, `STATE_PATH` | Durable directories. Keep both on writable volumes inside Compose |
 | `SLACK_WEBHOOK_URL` | Private webhook for the instructor-approved or personal test destination |

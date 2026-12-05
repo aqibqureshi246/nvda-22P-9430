@@ -53,29 +53,33 @@ PAGE = """<!doctype html>
   <label for="market">Market API base URL</label>
   <input id="market" name="market" type="url" placeholder="https://market.example.com"
     aria-describedby="url-help" maxlength="500" required>
-  <small id="url-help">Use the instructor’s HTTPS URL without /v1.</small>
-  <label for="replay-session">Session ID</label>
-  <input id="replay-session" name="replay_session" maxlength="256" required>
-  <label for="token">Replay token</label>
-  <input id="token" name="token" type="password" autocomplete="new-password" maxlength="4096" required>
+  {% if cloud %}
+    <small id="url-help">Enter the instructor’s HTTPS URL. Azure reads the session from the server.</small>
+  {% else %}
+    <small id="url-help">Use the instructor’s HTTPS URL without /v1.</small>
+    <label for="replay-session">Session ID</label>
+    <input id="replay-session" name="replay_session" maxlength="256" required>
+    <label for="token">Replay token</label>
+    <input id="token" name="token" type="password" autocomplete="new-password" maxlength="4096" required>
+  {% endif %}
   <button name="mode" value="replay">Start replay</button>
 </form>
 </main></body>
 </html>"""
 
 
-def compose_environment(form):
+def compose_environment(form, *, cloud=False):
     mode = form.get("mode")
     if mode == "offline":
+        if cloud:
+            raise ValueError("This form starts an instructor replay session.")
         return dict(DATA_MODE=mode, MARKET_API_URL="", SESSION_ID="", MARKET_API_TOKEN="")
     if mode != "replay":
         raise ValueError("Choose offline or replay.")
 
     market = form.get("market", "").strip().rstrip("/")
-    session_id = form.get("replay_session", "").strip()
-    token = form.get("token", "").strip()
-    if not session_id or not token:
-        raise ValueError("Enter the session ID and replay token.")
+    if cloud:
+        market = market.removesuffix("/v1")
     try:
         parsed = urlsplit(market)
         valid_url = (
@@ -87,9 +91,18 @@ def compose_environment(form):
         valid_url = False
     if not valid_url or any(char.isspace() for char in market):
         raise ValueError("Enter an HTTPS base URL without credentials, query parameters, or /v1.")
+    if cloud:
+        return dict(DATA_MODE=mode, MARKET_API_URL=market)
+    session_id = form.get("replay_session", "").strip()
+    token = form.get("token", "").strip()
+    if not session_id or not token:
+        raise ValueError("Enter the session ID and replay token.")
     if any(ord(char) < 32 or ord(char) == 127 for value in (session_id, token) for char in value):
         raise ValueError("The session ID and token must each be on one line.")
-    return dict(DATA_MODE=mode, MARKET_API_URL=market, SESSION_ID=session_id, MARKET_API_TOKEN=token)
+    return dict(
+        DATA_MODE=mode, MARKET_API_URL=market, MARKET_API_AUTH="bearer",
+        SESSION_ID=session_id, MARKET_API_TOKEN=token,
+    )
 
 
 def start_compose(repo, settings):
@@ -164,16 +177,14 @@ def create_app(repo, *, cloud_host=None, cloud_start=None, cloud_link_digest=Non
         if not csrf or not secrets.compare_digest(csrf.encode(), request.form.get("csrf", "").encode()):
             abort(403)
         try:
-            settings = compose_environment(request.form)
-            if cloud_host and settings["DATA_MODE"] != "replay":
-                raise ValueError("This form starts an instructor replay session.")
+            settings = compose_environment(request.form, cloud=bool(cloud_host))
         except ValueError as exc:
             return page(str(exc), 400)
         if (
             cloud_host and not session.get("cloud_setup_allowed")
             and (cloud_approved is None or not cloud_approved(settings))
         ):
-            return page("Use the approved instructor replay settings or open the private setup link.", 403)
+            return page("Use the approved instructor API URL or open the private setup link.", 403)
         if not start_lock.acquire(blocking=False):
             return page("Docker is already starting the service. Wait for that request to finish.", 409)
         try:

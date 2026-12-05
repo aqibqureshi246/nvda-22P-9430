@@ -20,12 +20,13 @@ class Settings:
 
     @classmethod
     def from_environment(cls):
+        market_auth = os.getenv('MARKET_API_AUTH', 'bearer')
         settings = cls(
             mode=os.getenv('DATA_MODE', 'offline'),
             roll_no=os.getenv('ROLL_NO', 'LOCAL'),
             session_id=os.getenv('SESSION_ID', ''),
             market_url=os.getenv('MARKET_API_URL', '').rstrip('/'),
-            market_token=os.getenv('MARKET_API_TOKEN', ''),
+            market_token=os.getenv('MARKET_API_TOKEN', '') if market_auth == 'bearer' else '',
             poll_seconds=float(os.getenv('POLL_SECONDS', '5')),
             bars_limit=int(os.getenv('BARS_LIMIT', '750')),
             evidence=Path(os.getenv('EVIDENCE_PATH', 'runtime/evidence')),
@@ -38,10 +39,14 @@ class Settings:
         if not 0 < settings.poll_seconds <= 300 or not 1 <= settings.bars_limit <= 1500:
             raise ValueError('Expected POLL_SECONDS in (0, 300] and BARS_LIMIT in [1, 1500]')
         if settings.mode == 'replay':
+            if market_auth not in {'bearer', 'none'}:
+                raise ValueError('MARKET_API_AUTH must be bearer or none')
             if settings.roll_no in {'', 'LOCAL'} or not all(
-                [settings.session_id, settings.market_url, settings.market_token]
+                [settings.session_id, settings.market_url]
             ):
-                raise ValueError('Replay requires ROLL_NO, SESSION_ID, MARKET_API_URL and MARKET_API_TOKEN')
+                raise ValueError('Replay requires ROLL_NO, SESSION_ID and MARKET_API_URL')
+            if market_auth == 'bearer' and not settings.market_token:
+                raise ValueError('Bearer replay requires MARKET_API_TOKEN')
             url = urlsplit(settings.market_url)
             local_http = url.scheme == 'http' and url.hostname in {'localhost', '127.0.0.1', '::1', 'mock'}
             if (not (url.scheme == 'https' or local_http) or not url.hostname or url.username or url.password

@@ -399,8 +399,8 @@ class Agent:
     async def run(self, transport=None):
         if self.config.mode != 'replay':
             return
-        async with httpx.AsyncClient(base_url=self.config.market_url,
-                                     headers={'Authorization': f'Bearer {self.config.market_token}'},
+        headers = {'Authorization': f'Bearer {self.config.market_token}'} if self.config.market_token else {}
+        async with httpx.AsyncClient(base_url=self.config.market_url, headers=headers,
                                      timeout=5, transport=transport) as self.client:
             while True:
                 try:

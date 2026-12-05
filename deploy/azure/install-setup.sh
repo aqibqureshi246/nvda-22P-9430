@@ -15,6 +15,11 @@ test -f .env
 test -d runtime/cloud-public
 curl -fsS --max-time 12 --resolve "$host:443:127.0.0.1" "https://$host/ready" >/dev/null
 
+if ! grep -q '^      MARKET_API_AUTH:' compose.yaml; then
+    sed -i '/^      MARKET_API_URL:/a\      MARKET_API_AUTH: ${MARKET_API_AUTH:-bearer}' compose.yaml
+fi
+"${compose[@]}" config --quiet
+
 if ! python3 -c 'import ensurepip' 2>/dev/null; then
     apt-get -q install -y --no-install-recommends python3-venv
 fi

@@ -28,6 +28,7 @@ jobs:
           python scripts/restore_data.py
           python -m pytest -q --junitxml=pytest-results.xml
           python -m scripts.verify_local_replay > local-replay.json
+          python -m scripts.verify_local_replay --url-only > local-url-only-replay.json
       - name: Validate Compose and build the image
         run: |
           docker compose config --quiet
@@ -104,6 +105,7 @@ jobs:
           path: |
             pytest-results.xml
             local-replay.json
+            local-url-only-replay.json
             slack-fixture.json
             kubernetes-scaling.txt
           if-no-files-found: ignore

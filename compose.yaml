@@ -9,6 +9,7 @@ services:
       DATA_MODE: ${DATA_MODE:-offline}
       DATASET_PATH: ${DATASET_PATH:-/data/nvda.csv}
       MARKET_API_URL: ${MARKET_API_URL:-}
+      MARKET_API_AUTH: ${MARKET_API_AUTH:-bearer}
       MARKET_API_TOKEN: ${MARKET_API_TOKEN:-}
       SESSION_ID: ${SESSION_ID:-}
       POLL_SECONDS: ${POLL_SECONDS:-5}

@@ -10,13 +10,13 @@ The availability window begins at the first successful external HTTPS check. The
 
 ## Start the instructor replay on Azure
 
-Open the Azure setup form when the instructor announces replay. Enter the approved Market API HTTPS base URL without `/v1`, the assigned session ID, and the replay token. **Start replay** checks that the instructor API recognizes the NVDA replay session before it changes the existing API container. The running monitoring and HTTPS services stay in place. Until this step, the lab stays offline.
+Open the Azure setup form when the instructor announces replay. Enter only the instructor's Market API HTTPS base URL and click **Start replay**. Azure reads the session ID from `GET /v1/session` and verifies that the server reports an active NVDA replay. The URL-only replay client then submits predictions and evidence without a bearer token. The monitoring and HTTPS services stay in place, and the lab stays offline until replay starts.
 
-The Flask setup service listens on a private Unix socket behind Caddy. To allow startup directly from the public form, the VM operator records the exact `market_api_url` (without a trailing slash), `session_id`, and `token_sha256` in the root-owned `/opt/nvda-setup/approved-replay.json` file, readable by the `nvda-setup` group (mode `0640`). The operator's private setup link can also start a session. The submitted credentials are passed to a restricted local helper and stored in the VM's private `.env` when replay starts. Use the VM's private API or logs to verify replay receipts.
+The VM operator records the official `market_api_url` without a trailing slash or `/v1` in the root-owned `/opt/nvda-setup/approved-replay.json`. The private operator link also works. Before enabling replay, pull the verified URL-only image by digest and record its `git_revision` and `image_digest` in the root-owned `/opt/nvda-setup/replay-image.json`. Staging the image leaves the existing offline container running. The setup service switches only the API container when session discovery succeeds, then stores the discovered session in the VM's private `.env`.
 
 ## Recreate the deployment
 
-On the approved VM, check out the desired commit and run `sudo bash deploy/azure/bootstrap.sh`. Copy `.env.example` to `.env`, set `PUBLIC_HOST` to the Azure DNS hostname and `NVDA_IMAGE` to the verified GHCR image for that revision, and set a private Grafana password. Start with `DATA_MODE=offline`. When instructor replay starts, add its credentials to the VM's private runtime file and restart the service in replay mode.
+On the approved VM, check out the desired commit and run `sudo bash deploy/azure/bootstrap.sh`. Copy `.env.example` to `.env`, set `PUBLIC_HOST` to the Azure DNS hostname and `NVDA_IMAGE` to the verified GHCR image for that revision, and set a private Grafana password. Start with `DATA_MODE=offline`. Use the Azure setup flow above for the instructor's URL-only replay.
 
 ```sh
 sudo docker compose -f compose.yaml -f deploy/azure/compose.edge.yaml config --quiet
