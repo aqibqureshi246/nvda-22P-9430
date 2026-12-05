@@ -61,7 +61,7 @@ class Agent:
         self.last_event = self.store.get('last_event')
         self.flag = self.store.get('drift_latched', False)
         self.metrics.drift.set(int(self.flag))
-        self.pointer = config.state / 'serving.json'
+        self.pointer = config.state / f'{self.store.db.stem}-serving.json'
         self.manifest, self.model = None, None
         self.training = None
         self.visible_path = config.state / f'{self.store.db.stem}-visible.json'

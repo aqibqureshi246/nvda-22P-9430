@@ -27,6 +27,7 @@ jobs:
           python -m pip install -r requirements-dev.txt
           python scripts/restore_data.py
           python -m pytest -q --junitxml=pytest-results.xml
+          python -m scripts.verify_local_replay > local-replay.json
       - name: Validate Compose and build the image
         run: |
           docker compose config --quiet
@@ -67,6 +68,7 @@ jobs:
           name: pytest-results
           path: |
             pytest-results.xml
+            local-replay.json
             slack-fixture.json
           if-no-files-found: ignore
 

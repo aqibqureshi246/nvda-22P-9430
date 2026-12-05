@@ -21,6 +21,7 @@ Offline is the default and needs no external credentials. If using PowerShell, c
 | Install local dev tools | `python -m pip install -r requirements-dev.txt` |
 | Restore and verify both DVC snapshots | `python scripts/restore_data.py` |
 | Run tests | `python -m pytest -q` |
+| Verify automatic startup against a local HTTP replay | `python -m scripts.verify_local_replay` |
 | Run isolated training inside Compose | `docker compose exec api python -m scripts.train_live` |
 | Inspect monitoring | Grafana `http://localhost:3000`, Prometheus `http://localhost:9090`, Alertmanager `http://localhost:9093` |
 | Stop and preserve volumes | `docker compose down` |
@@ -82,7 +83,16 @@ The agent compares recent market data with the active model's reference window, 
 | `.github/workflows/ci.yml` | Tests, image build and versioned GHCR publication |
 | `prompts.jsonl`, `submission.json` | AI audit and machine-readable submission paths |
 
-The first commit captures the plan and the next tracks source normalization and both DVC versions. The later commits cover measured model runs, runtime decisions and tests, the deployment stack, and verification. Run `git log --oneline --reverse` for the ordered sequence, or `git show <sha>` to review a particular change. The final commit SHA is submitted separately. Image tags use the exact source revision, `ghcr.io/aqibqureshi246/nvda-22p-9430:sha-<full-sha>`.
+| Commit | Engineering milestone |
+| --- | --- |
+| `9969690` | Initial plan and lab dependencies |
+| `d938e1c` | NVDA normalization, validation, two DVC revisions and recoverable cache |
+| `5c9bc68` | Chronological evaluation, real MLflow runs and promoted bootstrap artifact |
+| `dd98ae2` | Autonomous replay agent, durable receipts, API, retraining and contract tests |
+| `6b976ec` | Compose, monitoring and versioned GHCR publishing |
+| `2b27fac` | Submission metadata, documented decisions and exported mock evidence |
+
+Run `git log --oneline --reverse` for the complete sequence or `git show <sha>` to inspect a milestone. The final commit SHA is submitted separately. Image tags use the exact source revision, `ghcr.io/aqibqureshi246/nvda-22p-9430:sha-<full-sha>`.
 
 ## Deployment status and limits
 

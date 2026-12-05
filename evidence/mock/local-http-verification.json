@@ -1,0 +1,7 @@
+{
+  "verified": "automatic replay startup and finish against a loopback HTTP fixture",
+  "forecasts": 1,
+  "operational_receipts": 1,
+  "matured_outcomes": 1,
+  "model_version": "nvda-0a1b41041ed07e83"
+}
