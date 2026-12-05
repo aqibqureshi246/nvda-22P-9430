@@ -62,6 +62,29 @@ jobs:
             http://127.0.0.1:9093/api/v2/alerts
           curl --fail --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:9094/observed > slack-fixture.json
           jq -e '.attachments[] | select(.title | contains("NVDAFixtureDelivery"))' slack-fixture.json
+      - name: Start offline through the Flask setup page
+        run: |
+          python -m pip install "Flask>=3.1,<4"
+          trap 'docker compose ps; docker compose down' EXIT
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          from scripts.setup_web import create_app
+
+          client = create_app(Path.cwd()).test_client()
+          assert client.get("/").status_code == 200
+          with client.session_transaction() as setup_session:
+              csrf = setup_session["csrf"]
+          result = client.post("/", data={"mode": "offline", "csrf": csrf})
+          assert result.status_code == 200, result.status_code
+          assert b"offline service is ready" in result.data
+          with urlopen("http://127.0.0.1:8000/agent/status", timeout=5) as response:
+              agent = json.load(response)
+          assert agent["state"] == "OFFLINE" and agent["model_version"]
+          print(f"Flask setup started the offline API with model {agent['model_version']}")
+          PY
       - uses: actions/upload-artifact@v7
         if: always()
         with:
