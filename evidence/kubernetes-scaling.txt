@@ -1,0 +1,45 @@
+Creating cluster "nvda-bonus-5491" ...
+ • Ensuring node image (kindest/node:v1.36.1) 🖼  ...
+ ✓ Ensuring node image (kindest/node:v1.36.1) 🖼
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 2m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 2m0s for control-plane = Ready ⏳
+ • Ready after 19s 💚
+Set kubectl context to "kind-nvda-bonus-5491"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-nvda-bonus-5491
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+Image: "nvda-kubernetes:offline" with ID "sha256:fd0cb3a65cc99c1f1e93b17c0488d3944be109811ea4cdbf634307a65ea418d0" not yet present on node "nvda-bonus-5491-control-plane", loading...
+deployment.apps/nvda-offline created
+service/nvda-offline created
+Waiting for deployment "nvda-offline" rollout to finish: 0 of 1 updated replicas are available...
+deployment "nvda-offline" successfully rolled out
+Deployment available and Service has 1 ready endpoints
+NAME                            READY   STATUS    RESTARTS   AGE
+nvda-offline-699d847888-w5t2b   1/1     Running   0          5s
+{"ready": true, "model_version": "nvda-0a1b41041ed07e83"}
+deployment.apps/nvda-offline scaled
+Waiting for deployment "nvda-offline" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "nvda-offline" rollout to finish: 2 of 3 updated replicas are available...
+deployment "nvda-offline" successfully rolled out
+Deployment available and Service has 3 ready endpoints
+NAME                            READY   STATUS    RESTARTS   AGE
+nvda-offline-699d847888-cvflp   1/1     Running   0          4s
+nvda-offline-699d847888-w5t2b   1/1     Running   0          9s
+nvda-offline-699d847888-zf9g4   1/1     Running   0          4s
+{"ready": true, "model_version": "nvda-0a1b41041ed07e83"}
+{"ready": true, "model_version": "nvda-0a1b41041ed07e83"}
+{"ready": true, "model_version": "nvda-0a1b41041ed07e83"}
+Deleting cluster "nvda-bonus-5491" ...
+Deleted nodes: ["nvda-bonus-5491-control-plane"]

@@ -13,6 +13,8 @@ Roll number **22P-9430**. This index links reviewable development evidence and f
 | Monitoring and adaptation | [Monitoring configuration](../monitoring/), [Slack delivery](slack-delivery.json), [measured retraining test](../tests/test_system.py), and [example adaptation trace](mock/promotion/agent_events.jsonl). |
 | Testing | [Docker test command](../README.md#start-test-and-train), [suite source](../tests/test_system.py), and [latest GitHub Actions runs](https://github.com/aqibqureshi246/nvda-22P-9430/actions/workflows/ci.yml). |
 | AI prompt quality and verification | [Prompt and response log](../prompts.jsonl) and [reflection on corrections and verification](../DECISIONS.md#ai-verification-and-corrections). |
-| Kubernetes bonus | [Deployment and probes](../deploy/kubernetes/offline.yaml) and [one-to-three replica verification](../README.md#kubernetes-bonus). The workflow saves the scaling transcript alongside the test artifacts. |
+| Kubernetes bonus | [Deployment and probes](../deploy/kubernetes/offline.yaml), [reproduction steps](../README.md#kubernetes-bonus), and [actual one-to-three replica output](kubernetes-scaling.txt). |
+
+The [verification run for commit `6440db0`](https://github.com/aqibqureshi246/nvda-22P-9430/actions/runs/47499100223) recorded **16 passing tests**, started the service through Flask and Docker, and ran the Kubernetes deployment on a fresh kind cluster. The copied scaling output records one ready Service endpoint before scaling and three afterward. Each pod returned model version `nvda-0a1b41041ed07e83`.
 
 The [submission manifest](../submission.json) lists the machine-readable paths. The written lab pack asks for the repository URL and the final Git commit SHA through the instructor's designated channel. The public Azure uptime record tracks the approved image separately.

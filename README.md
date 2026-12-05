@@ -108,7 +108,7 @@ docker build -t nvda-kubernetes:offline .
 bash scripts/verify_kubernetes.sh
 ```
 
-The script needs Docker, kind, kubectl, and jq. [GitHub Actions](https://github.com/aqibqureshi246/nvda-22P-9430/actions/workflows/ci.yml) runs the same check and includes the replica counts and per-pod readiness responses in `kubernetes-scaling.txt`. The scaled pods run offline with independent local state. The Azure replay agent uses one Compose API container to retain a single durable prediction and receipt history.
+The script needs Docker, kind, kubectl, and jq. The [recorded Kubernetes run](evidence/kubernetes-scaling.txt) shows the replica counts and per-pod readiness responses from [GitHub Actions](https://github.com/aqibqureshi246/nvda-22P-9430/actions/runs/47499100223). The scaled pods run offline with independent local state. The Azure replay agent uses one Compose API container to retain a single durable prediction and receipt history.
 
 ## Repository and commits
 
