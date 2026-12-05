@@ -8,7 +8,7 @@ Direct downloads are provided for the [initial NVDA CSV](evidence/data/nvda-init
 
 Use the cloud deployment's [public readiness URL](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/ready) and [uptime record](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/deployment.json) to review its status. The [deployment record](DEPLOYMENT.md) describes the setup and access boundaries.
 
-For the instructor's scheduled replay, open the [protected Azure setup page](https://nvda-22p-9430-korea-246.koreacentral.cloudapp.azure.com/setup) and sign in using the setup password shared privately by the VM operator. Enter the instructor's HTTPS Market API base URL, session ID, and replay token. The form confirms the NVDA session with the instructor API and starts replay on the existing Azure VM. Docker is only needed on the VM for this flow.
+For the instructor's scheduled replay, use the private Azure setup link shared by the VM operator. The link opens the form directly. Enter the HTTPS Market API base URL, session ID, and replay token. The form confirms the NVDA session with the instructor API and starts replay on the existing Azure VM. Docker is only needed on the VM for this flow.
 
 ## Start from the Flask setup page
 

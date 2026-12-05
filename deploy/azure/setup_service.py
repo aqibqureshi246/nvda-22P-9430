@@ -28,4 +28,5 @@ app = create_app(
     Path("/home/azureuser/nvda-22p-9430"),
     cloud_host=os.environ["NVDA_SETUP_HOST"],
     cloud_start=start_replay,
+    cloud_link_digest=Path("/opt/nvda-setup/setup-link.sha256").read_text(encoding="ascii").strip(),
 )

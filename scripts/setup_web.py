@@ -1,6 +1,7 @@
 """Start the NVDA Compose stack from a private local setup page."""
 
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import secrets
@@ -8,7 +9,7 @@ import subprocess
 from threading import Lock
 from urllib.parse import urlsplit
 
-from flask import Flask, abort, render_template_string, request, session
+from flask import Flask, abort, redirect, render_template_string, request, session
 
 
 PAGE = """<!doctype html>
@@ -116,13 +117,13 @@ def start_compose(repo, settings):
     )
 
 
-def create_app(repo, *, cloud_host=None, cloud_start=None):
+def create_app(repo, *, cloud_host=None, cloud_start=None, cloud_link_digest=None):
     app = Flask(__name__)
     app.config.update(
         SECRET_KEY=secrets.token_bytes(32),
         TRUSTED_HOSTS=[cloud_host] if cloud_host else ["127.0.0.1", "localhost"],
         SESSION_COOKIE_HTTPONLY=True,
-        SESSION_COOKIE_SAMESITE="Strict",
+        SESSION_COOKIE_SAMESITE="Lax" if cloud_host else "Strict",
         SESSION_COOKIE_SECURE=bool(cloud_host),
         SESSION_COOKIE_PATH="/setup" if cloud_host else "/",
         MAX_CONTENT_LENGTH=16384,
@@ -132,6 +133,7 @@ def create_app(repo, *, cloud_host=None, cloud_start=None):
     @app.after_request
     def private_response(response):
         response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Content-Security-Policy"] = (
             "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
         )
@@ -143,8 +145,21 @@ def create_app(repo, *, cloud_host=None, cloud_start=None):
             PAGE, csrf=csrf, message=message, error=status >= 400, cloud=bool(cloud_host)
         ), status
 
-    @app.route("/", methods=["GET", "POST"])
+    if cloud_host:
+        @app.get("/setup/access/<code>")
+        def open_cloud_setup(code):
+            if not cloud_link_digest or not secrets.compare_digest(
+                hashlib.sha256(code.encode()).hexdigest(), cloud_link_digest
+            ):
+                abort(404)
+            session.clear()
+            session["cloud_setup_allowed"] = True
+            return redirect("/setup", code=303)
+
+    @app.route("/setup" if cloud_host else "/", methods=["GET", "POST"])
     def setup():
+        if cloud_host and not session.get("cloud_setup_allowed"):
+            return "Open the private Azure setup link shared by the lab operator.", 403
         if request.method == "GET":
             return page()
         csrf = session.get("csrf")

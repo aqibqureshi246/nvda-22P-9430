@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Run on the existing lab VM as root. The bcrypt file is deployment-only.
+# Run on the existing lab VM as root. Supply the digest of the private setup link.
 bundle=$(cd "$(dirname "$0")" && pwd)
-hash=$(cat "$bundle/setup-password.bcrypt")
-if [[ ! "$hash" =~ ^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$ ]]; then
-    echo 'A valid instructor password hash is required.' >&2
+hash=$(cat "$bundle/setup-link.sha256")
+if [[ ! "$hash" =~ ^[0-9a-f]{64}$ ]]; then
+    echo 'A valid setup link digest is required.' >&2
     exit 1
 fi
 cd /home/azureuser/nvda-22p-9430
@@ -29,6 +29,7 @@ fi
 chgrp -Rh nvda-setup /opt/nvda-setup/venv
 chmod -R g+rX /opt/nvda-setup/venv
 install -m 0644 "$bundle/setup_web.py" "$bundle/setup_service.py" /opt/nvda-setup/
+install -m 0640 -g nvda-setup "$bundle/setup-link.sha256" /opt/nvda-setup/
 install -m 0750 -g nvda-setup "$bundle/apply_replay.py" /usr/local/sbin/nvda-apply-replay
 printf '%s\n' 'nvda-setup ALL=(root) NOPASSWD: /usr/local/sbin/nvda-apply-replay ""' > "$bundle/nvda-setup.sudoers"
 visudo -cf "$bundle/nvda-setup.sudoers" >/dev/null
@@ -71,8 +72,9 @@ systemctl enable --now nvda-setup.socket
 if systemctl is-active --quiet nvda-setup.service; then
     systemctl restart nvda-setup.service
 fi
-curl -fsS --max-time 10 --unix-socket runtime/cloud-public/nvda-setup.sock \
-    -H "Host: $host" http://localhost/ >/dev/null
+status=$(curl -sS --max-time 10 --unix-socket runtime/cloud-public/nvda-setup.sock \
+    -o /dev/null -w '%{http_code}' -H "Host: $host" http://localhost/setup)
+test "$status" = 403
 
 install -d -m 0755 runtime/cloud-public/routes
 umask 077
@@ -93,13 +95,10 @@ rollback() {
     "${compose[@]}" exec -T edge caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || true
 }
 trap 'rollback; rm -f "$staged"' ERR
-cat > "$route" <<ROUTE
-handle /setup {
+cat > "$route" <<'ROUTE'
+@setup path /setup /setup/access/*
+handle @setup {
     header Cache-Control "no-store"
-    basic_auth {
-        instructor $hash
-    }
-    rewrite * /
     reverse_proxy unix//srv/nvda-setup.sock {
         header_up -Authorization
     }
@@ -110,7 +109,7 @@ install -m 0600 "$bundle/Caddyfile" "$staged"
 "${compose[@]}" exec -T edge caddy reload --config /srv/.nvda-edge-candidate --adapter caddyfile >/dev/null 2>&1
 curl -fsS --max-time 12 --resolve "$host:443:127.0.0.1" "https://$host/ready" >/dev/null
 status=$(curl -sS --max-time 12 --resolve "$host:443:127.0.0.1" -o /dev/null -w '%{http_code}' "https://$host/setup")
-if [ "$status" != 401 ]; then
+if [ "$status" != 403 ]; then
     rollback
     rm -f "$staged"
     echo "Expected a protected setup page. Got HTTP $status." >&2
@@ -119,4 +118,4 @@ fi
 cat "$bundle/Caddyfile" > "$config"
 rm -f "$staged"
 trap - ERR
-echo 'Azure setup requires authentication. Existing public readiness passed.'
+echo 'Azure setup requires the private link. Existing public readiness passed.'
